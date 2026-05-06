@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+
+<link rel="icon" type="image/png" href="icon.png">
+
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;700&display=swap" rel="stylesheet">
+
+<title>Clinical Dose Calculator</title>
+
+<link rel="manifest" href="manifest.json">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<meta name="theme-color" content="#111827">
+<link rel="apple-touch-icon" href="icon-192.png">
+
+<style>
+* {
+    box-sizing: border-box;
+    font-family: 'Noto Sans Thai', sans-serif;
+}
+
+body {
+    margin: 0;
+    background: #f1f1f1;
+    color: #0b1220;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding-top: 30px;
+    padding-bottom: 60px;
+}
+
+.container {
+    width: 100%;
+    max-width: 650px;
+}
+
+h2 {
+    text-align: center;
+    font-size: 45px;
+    margin-bottom: 20px;
+    color: rgb(0, 0, 0);
+   text-shadow: 0 2px 5px rgba(0,0,0,0.12);
+}
+.menu {
+    display: flex;
+    flex-wrap: wrap;     
+    overflow-x: auto;
+    justify-content: center;      
+    -webkit-overflow-scrolling: touch;
+    gap: 6px;
+    padding-bottom: 6px;
+}
+
+button {
+    padding: 14px 20px;
+    font-size: 20px;
+    margin: 6px;
+    border: none;
+    border-radius: 14px;
+    background: #242424;
+    color: white;
+    cursor: pointer;
+    
+}
+.menu button {
+    flex: 0 0 auto;
+    min-width: 0;
+    padding: 10px 18px;
+    font-size: 16px;
+    border-radius: 11px;
+    white-space: nowrap;
+}
+
+button:hover {
+    background: #4b5563;
+}
+
+.box {
+    background: #ffffff;
+    padding: 20px;
+    border-radius: 16px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+}
+
+label {
+    display: block;
+    margin-top: 6px;
+    margin-bottom: 4px;
+}
+
+input, select {
+    width: 100%;
+    padding: 11px;
+    margin-bottom: 0px;
+    border-radius: 10px;
+    border: 1px solid #000000;
+    background: #292929;
+    color: white;
+    box-sizing: border-box;
+    margin-left: 10;
+    margin-right: 30;
+}
+
+h3 {
+    text-align: center;
+    background: rgb(0, 0, 0);
+    color:rgb(255, 255, 255);
+    padding: 14px;
+    border-radius: 20px;
+    font-size: 18px;
+    letter-spacing: 0.5px;
+}
+
+.result {
+    font-weight: normal;
+}
+
+.credit {
+    text-align: center;
+    margin-top: 18px;
+    margin-bottom: 30px;
+    font-size: 14px;
+    color: rgb(27, 27, 27);
+    opacity: 0.85;
+}
+
+.result {
+    white-space: pre-line;
+}
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 999;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.7);
+}
+
+.modal-content {
+    background: #000000;
+    margin: 10% auto;
+    padding: 30px;
+    width: 100%;
+    max-width: 700px;
+    border-radius: 18px;
+    text-align: center;
+    color: white;
+    font-size: 22px;
+    line-height: 1.6;
+}
+
+.close {
+    float: right;
+    font-size: 28px;
+    cursor: pointer;
+}
+
+.box button {
+    display: block;
+    margin: 6px auto;
+}
+
+.box {
+    padding: 16px;
+}
+
+h3 {
+    margin-top: 8px;
+    margin-bottom: 10px;
+}
+
+select {
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+
+    padding-right: 40px;
+    background-image: url("data:image/svg+xml,%3Csvg fill='white' height='10' viewBox='0 0 20 20'%3E%3Cpath d='M5 7l5 5 5-5'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    background-size: 14px;
+}
+
+@media (max-width: 480px) {
+    .menu button {
+        flex: 0 0 auto;
+        font-size: 16px;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h2 style="text-align:center; margin:0; line-height:1.1;">
+Clinical Dose Calculator
+</h2>
+
+<p style="text-align:center; margin:1px 0 0 0; color:#2e2e2e; font-size:14px;">
+Version 1.2 (UPDATE: CRRT DOSE & SLED DOSE)
+</p>
+
+<p style="text-align:center; margin:1px 0 0 0; color:#2e2e2e; font-size:14px;">
+เครื่องมือช่วยคำนวณและปรับขนาดยาทางคลินิก
+</p>
+
+<p style="text-align:center; margin:0 0 0 0; color:#2e2e2e; font-size:14px;">
+สำหรับเภสัชกรและบุคลากรทางการแพทย์
+</p>
+
+<p style="text-align:center; margin:4px 0 0 0; color:#626262; font-size:10px;">
+หมายเหตุ: ผลลัพธ์จากโปรแกรมนี้เป็นเพียงการประมาณค่า
+</p>
+
+<p style="text-align:center; margin:0 0 8px 0; color:#626262; font-size:10px;">
+อาจไม่ครอบคลุมปัจจัยทางคลินิกทั้งหมดของผู้ป่วย กรุณาตรวจสอบความถูกต้องก่อนนำไปใช้กับผู้ป่วยทุกครั้ง
+</p>
+
+<div class="menu">
+<button onclick="show('crcl')">CrCl</button>
+<button onclick="show('ibw')">IBW/AdjBW</button>
+<button onclick="show('abx')">IV ATB</button>
+<button onclick="show('vanco')">Vancomycin</button>
+<button onclick="show('inotrope')">Inotrope</button>
+</div>
+
+<!-- CRCL -->
+<div id="crcl" class="box">
+<h3>CrCl (Cockcroft-Gault)</h3>
+
+<label>Age</label>
+<input type="number" id="age">
+
+<label>Weight (kg)</label>
+<input type="number" id="weight">
+
+<label>Scr (mg/dL)</label>
+<input type="number" id="scr" step="0.01">
+
+<label>Sex</label>
+<select id="sex">
+<option value="male">ชาย</option>
+<option value="female">หญิง</option>
+</select>
+
+<button onclick="calcCrCl()">คำนวณ</button>
+<h3 id="crcl_result" class="result"></h3>
+</div>
+
+<!-- IBW -->
+<div id="ibw" class="box" style="display:none;">
+<h3>IBW/AdjBW</h3>
+
+<label>Height (cm)</label>
+<input type="number" id="height">
+
+<label>Weight Actual (kg)</label>
+<input type="number" id="weight_actual">
+
+<label>Sex</label>
+<select id="sex_ibw">
+<option value="male">ชาย</option>
+<option value="female">หญิง</option>
+</select>
+
+<button onclick="calcIBW()">คำนวณ</button>
+<h3 id="ibw_result" class="result"></h3>
+</div>
+
+<!-- INOTROPE -->
+<div id="inotrope" class="box" style="display:none;">
+<h3>Inotrope Calculator</h3>
+
+<label>Drug preset</label>
+<select onchange="setPreset(this.value)">
+<option value="">-- เลือกยา --</option>
+
+<optgroup label="Levophed">
+<option value="levo_4_250">4:250</option>
+<option value="levo_4_100">4:100</option>
+<option value="levo_8_100">8:100</option>
+<option value="levo_16_100">16:100</option>
+</optgroup>
+
+<optgroup label="Adrenaline">
+<option value="epi_4_100">4:100</option>
+<option value="epi_8_100">8:100</option>
+<option value="epi_1_10">1:10</option>
+</optgroup>
+
+<optgroup label="Dopamine">
+<option value="dopa_1_1">1:1</option>
+<option value="dopa_2_1">2:1</option>
+<option value="dopa_4_1">4:1</option>
+</optgroup>
+
+<optgroup label="Dobutamine">
+<option value="dobu_1_1">1:1</option>
+<option value="dobu_2_1">2:1</option>
+<option value="dobu_4_1">4:1</option>
+</optgroup>
+
+<optgroup label="Primacor (Milrinone)">
+<option value="mili_1_10">1:10</option>
+<option value="mili_1_5">1:5</option>
+</optgroup>
+
+</select>
+
+<label>Weight (kg)</label>
+<input type="number" id="wt2">
+
+<label>Drug (mg)</label>
+<input type="number" id="drug">
+
+<label>Volume (mL)</label>
+<input type="number" id="volume">
+
+<label>Rate (mL/hr)</label>
+<input type="number" id="rate">
+
+<button onclick="calcDose()">คำนวณ</button>
+
+<h3 id="dose_result" class="result"></h3>
+</div>
+
+<!-- ABX -->
+<div id="abx" class="box" style="display:none;">
+<h3>Antibiotic Renal Dosing</h3>
+
+<label>Drug</label>
+<select id="abx_drug" onchange="updateDialysis()">
+<option value="">-- เลือกยา --</option>
+<option value="ampi">Ampicillin</option>
+<option value="aug">Augmentin</option>
+<option value="cefazolin">Cefazolin</option>
+<option value="ceftazidime">Ceftazidime</option>
+<option value="cipro">Ciprofloxacin</option>
+<option value="levo">Levofloxacin</option>
+<option value="pip">Piperacillin/Tazobactam</option>
+<option value="mero">Meropenem</option>
+<option value="imi">Imipenem/Cilastatin</option>
+<option value="erta">Ertapenem</option>
+<option value="colistin">Colistin</option>
+
+</select>
+
+<label>Dialysis</label>
+<select id="abx_dialysis"></select>
+
+<small style="display:block; margin-top:6px; color:#2e2e2e; font-size:13px;">
+หมายเหตุ: หากเลือก Dialysis เช่น คนไข้ on HD หรือ CAPD ไม่จำเป็นต้องกรอก เพศ อายุ และน้ำหนัก
+</small>
+
+<label>Age</label>
+<input type="number" id="abx_age">
+
+<label>Weight (kg)</label>
+<input type="number" id="abx_wt">
+
+<label>Scr (mg/dL)</label>
+<input type="number" id="abx_scr" step="0.01">
+
+<label>Sex</label>
+<select id="abx_sex">
+<option value="male">ชาย</option>
+<option value="female">หญิง</option>
+</select>
+
+<button onclick="calcAbx()">คำนวณ</button>
+
+<h3 id="abx_result" class="result"></h3>
+</div>
+
+<!-- VANCOMYCIN -->
+<div id="vanco" class="box" style="display:none;">
+<h3>Vancomycin Dosing</h3>
+
+<label>Dialysis</label>
+<select id="vanco_dialysis">
+<option value="none">None</option>
+<option value="hd">Hemodialysis</option>
+<option value="capd">CAPD</option>
+</select>
+
+<small style="display:block; margin-top:6px; color:#2e2e2e; font-size:13px;">
+หมายเหตุ: หากเลือก Dialysis ไม่จำเป็นต้องกรอก เพศ อายุ แต่ต้องกรอกน้ำหนัก เพื่อคำนวณขนาดยา Vancomycin
+</small>
+
+<label>Age</label>
+<input type="number" id="vanco_age">
+
+<label>Weight (kg)</label>
+<input type="number" id="vanco_wt">
+
+<label>Scr (mg/dL)</label>
+<input type="number" id="vanco_scr" step="0.01">
+
+<label>Sex</label>
+<select id="vanco_sex">
+<option value="male">ชาย</option>
+<option value="female">หญิง</option>
+</select>
+
+<button onclick="calcVanco()">คำนวณ</button>
+
+<h3 id="vanco_result" class="result"></h3>
+</div>
+
+<div class="credit">
+พัฒนาโดย ภก.ณัฐพล เอี่ยมสากล<br>
+กลุ่มงานเภสัชกรรม โรงพยาบาลอุดรธานี
+</div>
+
+</div>
+
+<script>
+function showResult(text, targetId){
+    // แสดง popup
+    document.getElementById("modalText").innerText = text;
+    document.getElementById("resultModal").style.display = "block";
+
+    // แสดง innerText ปกติ (ถ้ามี target)
+    if(targetId){
+        document.getElementById(targetId).innerText = text;
+    }
+}
+
+function closeModal(){
+    document.getElementById("resultModal").style.display = "none";
+}
+
+/* NAV */
+function show(page){
+document.getElementById("crcl").style.display="none";
+document.getElementById("ibw").style.display="none";
+document.getElementById("inotrope").style.display="none";
+document.getElementById("abx").style.display="none";
+document.getElementById("vanco").style.display="none";
+document.getElementById(page).style.display="block";
+}
+
+/* CRCL */
+function calcCrCl(){
+let a=Number(age.value),w=Number(weight.value),s=Number(scr.value);
+
+if(isNaN(a)||isNaN(w)||isNaN(s)||a<=0||w<=0||s<=0){
+    showResult("กรอกข้อมูลไม่ถูกต้อง","crcl_result");
+    return;
+}
+
+let c=((140-a)*w)/(72*s);
+if(sex.value==="female") c*=0.85;
+
+showResult("CrCl ≈ "+c.toFixed(1)+" mL/min","crcl_result");
+}
+
+/* IBW */
+function calcIBW(){
+let h=Number(height.value),w=Number(weight_actual.value);
+
+if(isNaN(h)||isNaN(w)||h<=0||w<=0){
+    showResult("กรอกข้อมูลไม่ถูกต้อง","ibw_result");
+    return;
+}
+
+let ibw=(sex_ibw.value==="male")?50+0.9*(h-152):45.5+0.9*(h-152);
+
+// % ABW ต่อ IBW
+let percent = (w / ibw) * 100;
+
+// เงื่อนไข AdjBW
+let text = "IBW " + ibw.toFixed(1) + " kg\n";
+
+// ถ้า ABW > IBW → ค่อยมี AdjBW
+if(w > ibw){
+    let adj = ibw + 0.4*(w-ibw);
+    text += "AdjBW " + adj.toFixed(1) + " kg\n";
+}
+
+// แสดง %
+text += "ABW is " + percent.toFixed(0) + "% of IBW";
+
+showResult(text,"ibw_result");
+}
+
+/* INOTROPE */
+function setPreset(p){
+let d=0,v=0;
+if(p==="levo_4_250"){d=4;v=250;}
+if(p==="levo_4_100"){d=4;v=100;}
+if(p==="levo_8_100"){d=8;v=100;}
+if(p==="levo_16_100"){d=16;v=100;}
+if(p==="epi_4_100"){d=4;v=100;}
+if(p==="epi_8_100"){d=8;v=100;}
+if(p==="epi_1_10"){d=1;v=10;}
+if(p==="dopa_1_1"){d=1;v=1;}
+if(p==="dopa_2_1"){d=2;v=1;}
+if(p==="dopa_4_1"){d=4;v=1;}
+if(p==="dobu_1_1"){d=1;v=1;}
+if(p==="dobu_2_1"){d=2;v=1;}
+if(p==="dobu_4_1"){d=4;v=1;}
+if(p==="mili_1_10"){d=1;v=10;}
+if(p==="mili_1_5"){d=1;v=5;}
+drug.value=d; volume.value=v;
+}
+
+/* INOTROPE */
+function calcDose(){
+let wt=Number(wt2.value),drugv=Number(drug.value),vol=Number(volume.value),ratev=Number(rate.value);
+
+if(isNaN(wt)||isNaN(drugv)||isNaN(vol)||isNaN(ratev)||wt<=0||drugv<=0||vol<=0||ratev<=0){
+    showResult("กรอกข้อมูลไม่ถูกต้อง","dose_result");
+    return;
+}
+
+let conc=(drugv*1000)/vol;
+let mcg=(conc*ratev)/60;
+
+showResult("Dose ≈ "+(mcg/wt).toFixed(2)+" mcg/kg/min","dose_result");
+}
+
+/* ABX */
+function updateDialysis(){
+let d=abx_drug.value;
+let sel=abx_dialysis;
+sel.innerHTML=`<option value="none">None</option>
+<option value="hd">Hemodialysis</option>
+<option value="capd">CAPD</option>
+<option value="crrt">CRRT</option>
+<option value="sled">SLED</option>`;
+}
+
+function calcAbx(){
+
+let a=Number(abx_age.value),w=Number(abx_wt.value),s=Number(abx_scr.value);
+let sex=abx_sex.value,d=abx_drug.value,dx=abx_dialysis.value;
+
+if(dx==="hd" || dx==="capd" || dx==="crrt" || dx==="sled"){
+}
+else{
+    if(isNaN(a)||isNaN(w)||isNaN(s)||a<=0||w<=0||s<=0){
+        showResult("กรอกข้อมูลไม่ถูกต้อง","abx_result");
+        return;
+    }
+}
+
+let crcl=((140-a)*w)/(72*s);
+if(sex==="female") crcl*=0.85;
+
+let dose="";
+
+if(d==="ampi"){
+if(dx==="hd") dose="2 GM q 12 hr (วัน HD ให้ยาหลัง HD)";
+else if(dx==="capd") dose="2 GM q 12 hr";
+else if(dx==="crrt") dose="CVVH/CVVHD/CVVHDF: 2 GM IV q 6 hr"; 
+else if(dx==="sled") dose="2 GM IV q 8 hr";
+else if(crcl>50) dose="2 GM IV q 4 hr";
+else if(crcl>=30) dose="2 GM IV q 6 hr";
+else if(crcl>=15) dose="2 GM IV q 8 hr";
+else dose="2 GM IV q 12 hr";
+}
+
+if(d==="aug"){
+if(dx==="hd") dose="500 mg of Amoxicillin IV q 24 hr (วัน HD ให้ยาหลัง HD)";
+else if(dx==="capd") dose="500 mg of Amoxicillin IV q 12-24 hr";
+else if(dx==="crrt") dose="NO DATA"; 
+else if(dx==="sled") dose="NO DATA";
+else if(crcl>30) dose="1.2 GM IV q 8 hr";
+else if(crcl>=10) dose="500 mg of Amoxicillin IV q 12 hr";
+else dose="500 mg of Amoxicillin IV q 12-24 hr";
+}
+
+if(d==="cefazolin"){
+if(dx==="hd") dose="1 g IV q 24 h (ถ้าตรงกับวัน HD ให้ยาหลัง HD)";
+else if(dx==="capd") dose="500 mg IV q 12 h หรือ 1 GM IV q 24 hr";
+else if(dx==="crrt") dose="CVVH/CVVHD/CVVHDF:1 GM IV q 8 hr หรือ 2 GM IV q 12 hr";
+else if(dx==="sled") dose="1 GM IV q 8 hr หรือ 2 GM IV q 12 hr";
+else if(crcl>50) dose="1 g - 2 g IV q 6-8 h";
+else if(crcl>=30) dose="1 g IV q 8 h";
+else if(crcl>=10) dose="1 g IV q 12 h";
+else dose="1 g IV q 24 h";
+}
+
+if(d==="ceftazidime"){
+if(dx==="hd") dose="1 g IV q 24 h (ถ้าตรงกับวัน HD ให้ยาหลัง HD)";
+else if(dx==="capd") dose="1 GM IV q 24 hr";
+else if(dx==="crrt") dose="CVVH/CVVHD/CVVHDF:2 GM IV q 8-12 hr"; 
+else if(dx==="sled") dose="2 GM IV q 12 hr";
+else if(crcl>50) dose="2 g IV q 8 h";
+else if(crcl>=31) dose="2 g IV q 12 h";
+else if(crcl>=16) dose="2 g IV q 24 h";
+else dose="1 g IV q 24 h";
+}
+
+if(d==="cipro"){
+if(dx==="hd") dose="400 mg IV q 24 h (ถ้าตรงกับวัน HD ให้ยาหลัง HD)";
+else if(dx==="crrt") dose="CVVH/CVVHD/CVVHDF:400 mg IV q 8-12 hr"; 
+else if(dx==="capd") dose="200-400 mg IV q 24 h";
+else if(dx==="sled") dose="400 mg IV q 12 hr";
+else if(crcl>30) dose="400 mg IV q 8-12 h";
+else dose="400 mg IV q 24 h";
+}
+
+if(d==="colistin"){
+if(dx==="hd") dose="300 mg stat then วันที่ทํา HD: 200 mg q 24 h วันที่ไม่ทำ HD: 150 mg q 24 h";
+else if(dx==="capd") dose="300 mg stat then 100 mg IV q 24 h";
+else if(dx==="crrt") dose="CVVH/CVVHD/CVVHDF:150 mg IV q 8 hr"; 
+else if(dx==="sled") dose="300 mg stat then วันที่ทำ Dialysis 150 mg q 12 hr และ วันที่ไม่ทำ Dialysis 150 mg q 24 hr";
+else if(crcl>80) dose="300 mg stat then 150 mg q 8-12 h";
+else if(crcl>40) dose="300 mg stat then 150 mg q 12 h";
+else if(crcl>20) dose="300 mg stat then 100 mg q 12 h";
+else dose="300 mg stat then 150 mg q 24 h";
+}
+
+if(d==="levo"){
+if(dx==="hd"||dx==="capd") dose="750 mg stat then 500 mg q 48 h";
+else if(dx==="crrt") dose="CVVH/CVVHD/CVVHDF:750 mg IV stat then 500 mg IV OD"; 
+else if(crcl>50) dose="750 mg q 24 h";
+else if(crcl>=20) dose="750 mg q 48 h";
+else dose="750 mg IV stat then 500 mg IV q 48 h";
+}
+
+if(d==="mero"){
+if(dx==="hd") dose="500 mg IV q 24 h (วัน HD ให้ยาหลัง HD)";
+else if(dx==="crrt") dose="CVVH/CVVHD/CVVHDF:0.75-1 GM IV q 8 HR"; 
+else if(dx==="capd") dose="500 mg IV q 24 h";
+else if(dx==="sled") dose="500 mg IV q 8 hr";
+else if(crcl>50) dose="1 g IV q 8 hr";
+else if(crcl>=25) dose="1 g IV q 12 hr";
+else if(crcl>=10) dose="500 mg IV q 12 hr";
+else dose="500 mg IV q 24 h";
+}
+
+if(d==="imi"){
+if(dx==="hd") dose="500 mg q 12 h (วัน HD ใหยาหลัง HD)";
+else if(dx==="capd") dose="125-250 mg q 12 h";
+else if(dx==="crrt") dose="CVVH/CVVHD/CVVHDF:500 mg IV q 8 hr"; 
+else if(dx==="sled") dose="500 mg IV q 8 hr (extra 500 mg after sled) ";
+else if(crcl>=60) dose="500 mg q 6 h";
+else if(crcl>=30) dose="500 mg q 8 h";
+else if(crcl>=15) dose="500 mg q 12 h";
+else dose="500 mg q 24 h";
+}
+
+if(d==="erta"){
+if(dx==="hd") dose="500 mg IV q 24 h (วัน HD ให้ยาหลัง HD)";
+else if(dx==="capd") dose="500 mg IV q 24 h";
+else if(dx==="crrt") dose="CVVH/CVVHD/CVVHDF:1 GM IV q 24 hr"; 
+else if(dx==="sled") dose="1 GM IV q 24 hr";
+else if(crcl>50) dose="1 g IV q 24 h";
+else dose="500 mg IV q 24 h";
+}
+
+if(d==="pip"){
+if(dx==="hd") dose="4.5 g IV q 12 h (+ extra dose 0.75 g หลัง HD) หรือ 2.25 g IV q 8 h (+ extra dose 0.75 g หลัง HD)";
+else if(dx==="capd") dose="4.5 g IV q 12 h หรือ 2.25 g IV q 8 h";
+else if(dx==="crrt") dose="CVVH/CVVHD/CVVHDF:4.5 GM IV q 8 HR"; 
+else if(dx==="sled") dose="4.5 GM IV q 8 HR";
+else if(crcl>40) dose="4.5 g IV q 6 h";
+else if(crcl>=20) dose="4.5 g IV q 8 h หรือ 3.375 g IV q 6 hr";
+else dose="2.25 g IV q 6 h หรือ 4.5 g IV q 12 h";
+}
+
+if(dx==="none"){
+    let text =
+    "CrCl ≈ "+crcl.toFixed(1)+" mL/min\n\n"+
+    "Recommended dose:\n"+dose;
+
+    showResult(text,"abx_result");
+}
+else{
+    let text =
+    "Recommended dose:\n"+dose;
+
+    showResult(text,"abx_result");
+}
+}
+
+/* VANCOMYCIN */
+function calcVanco(){
+
+let a=Number(vanco_age.value);
+let w=Number(vanco_wt.value);
+let s=Number(vanco_scr.value);
+let sex=vanco_sex.value;
+let dx=vanco_dialysis.value;
+
+if(dx==="hd" || dx==="capd"){
+    if(isNaN(w) || w<=0){
+        showResult("กรอกน้ำหนักเพื่อคำนวณขนาดยา","vanco_result");
+        return;
+    }
+}
+else{
+    if(isNaN(a)||isNaN(w)||isNaN(s)||a<=0||w<=0||s<=0){
+        showResult("กรอกข้อมูลไม่ถูกต้อง","vanco_result");
+        return;
+    }
+}
+
+let crcl=((140-a)*w)/(72*s);
+if(sex==="female") crcl*=0.85;
+
+let loadLow=w*0;
+let loadHigh=w*0;
+
+let doseLow=0;
+let doseHigh=0;
+let interval="";
+let hasLoading=true;
+
+if(dx==="hd"){
+loadLow=w*20;
+loadHigh=w*25;
+
+doseLow=w*7.5;
+doseHigh=w*10;
+interval="q 48–72 h (วัน HD ให้ยาหลัง HD)";
+}
+
+else if(dx==="capd"){
+// ไม่มี loading ตามที่คุณตั้ง
+doseLow=w*7.5;
+doseHigh=w*10;
+interval="q 48–96 h";
+hasLoading=false;
+}
+
+else{
+
+if(crcl>90){
+loadLow=w*25;
+loadHigh=w*30;
+
+doseLow=w*15;
+doseHigh=w*20;
+interval="q 8–12 h";
+}
+else if(crcl>=50){
+loadLow=w*20;
+loadHigh=w*25;
+
+doseLow=w*15;
+doseHigh=w*20;
+interval="q 12 h";
+}
+else if(crcl>=15){
+loadLow=w*20;
+loadHigh=w*25;
+
+doseLow=w*10;
+doseHigh=w*15;
+interval="q 24 h";
+}
+else{
+loadLow=w*20;
+loadHigh=w*25;
+
+doseLow=w*10;
+doseHigh=w*15;
+interval="q 48–72 h";
+}
+
+}
+
+let output = "";
+
+/* ซ่อน CrCl ถ้าเป็น HD หรือ CAPD */
+if(dx === "hd" || dx === "capd"){
+    // ไม่แสดง CrCl
+}else{
+    output += "CrCl ≈ " + crcl.toFixed(1) + " mL/min\n\n";
+}
+
+if(hasLoading){
+    output += "Loading dose: " + loadLow + "–" + loadHigh + " mg IV\n";
+    output += "(" + (loadLow/w).toFixed(1) + "–" + (loadHigh/w).toFixed(1) + " mg/kg)\n";
+}
+
+/* Maintenance dose */
+output += "Maintenance: " + doseLow + "–" + doseHigh + " mg IV " + interval + "\n";
+output += "(" + (doseLow/w).toFixed(1) + "–" + (doseHigh/w).toFixed(1) + " mg/kg)";
+
+showResult(output,"vanco_result");
+}
+
+updateDialysis();
+show('crcl');
+/* ===== POPUP CONTROL ===== */
+
+function ensurePopup(){
+    if(!document.getElementById("popup")){
+        let div = document.createElement("div");
+        div.id = "popup";
+        div.style.position = "fixed";
+        div.style.top = 0;
+        div.style.left = 0;
+        div.style.width = "100%";
+        div.style.height = "100%";
+        div.style.background = "rgba(0,0,0,0.6)";
+        div.style.display = "none";
+        div.style.justifyContent = "center";
+        div.style.alignItems = "center";
+        div.style.zIndex = 999;
+
+        div.innerHTML = `
+    <div id="popupContent" style="
+        background:#ffffff;
+        color:#111827;
+        padding:50px;
+        border-radius:24px;
+        width:90%;
+        max-width:500px;
+        font-size:18px;
+        line-height:1.6;
+        white-space:pre-line;
+        text-align:center;
+        box-shadow:0 15px 40px rgba(0,0,0,0.25);
+    "></div>
+`;
+
+        document.body.appendChild(div);
+
+        div.addEventListener("click", function(e){
+            if(e.target.id === "popup"){
+                hidePopup();
+            }
+        });
+
+        document.getElementById("popupContent").addEventListener("click", function(e){
+            e.stopPropagation();
+        });
+    }
+}
+
+function showPopup(text){
+    ensurePopup();
+    document.getElementById("popupContent").innerText = text;
+    document.getElementById("popup").style.display = "flex";
+}
+
+function hidePopup(){
+    document.getElementById("popup").style.display = "none";
+}
+
+function showResult(text, elementId){
+    document.getElementById(elementId).innerText = text;
+    showPopup(text);
+}
+</script>
+
+<script>
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('service-worker.js')
+}
+</script>
+
+<div id="resultModal" class="modal">
+  <div class="modal-content">
+    <span class="close" onclick="closeModal()">&times;</span>
+    <div id="modalText"></div>
+  </div>
+</div>
+</body>
+</html>
